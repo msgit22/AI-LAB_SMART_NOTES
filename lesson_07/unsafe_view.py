@@ -16,3 +16,6 @@ def delete_note(request):
     with connection.cursor() as cursor:
         cursor.execute(f"DELETE FROM notes_note WHERE id = {note_id}")
     return HttpResponse("Deleted note " + note_id)
+
+
+

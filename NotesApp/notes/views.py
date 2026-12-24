@@ -23,3 +23,13 @@ def note_create(request):
     else:
         form = NoteForm()
     return render(request, "notes/note_form.html", {"form": form})
+
+from django.db.models import Q
+
+
+def note_list(request):
+    notes = Note.objects.order_by("-created_at")
+    query = request.GET.get("q", "").strip()
+    if query:
+        notes = notes.filter(Q(title__icontains=query) | Q(body__icontains=query))
+    return render(request, "notes/note_list.html", {"notes": notes, "query": query})
