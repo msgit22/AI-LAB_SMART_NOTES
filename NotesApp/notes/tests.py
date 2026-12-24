@@ -36,6 +36,16 @@ class NoteTests(TestCase):
         self.assertEqual(self.note.title, "Updated title")
         self.assertEqual(self.note.body, "Updated body.")
 
+    def test_get_delete_page_does_not_delete_the_note(self):
+        response = self.client.get(reverse("note_delete", args=[self.note.pk]))
+        self.assertContains(response, "Are you sure")
+        self.assertTrue(Note.objects.filter(pk=self.note.pk).exists())
+
+    def test_post_deletes_the_note(self):
+        response = self.client.post(reverse("note_delete", args=[self.note.pk]))
+        self.assertRedirects(response, reverse("note_list"))
+        self.assertFalse(Note.objects.filter(pk=self.note.pk).exists())
+
     def test_search_finds_words_in_the_title_and_body(self):
         Note.objects.create(title="Shopping", body="Milk and bread")
         response = self.client.get(reverse("note_list"), {"q": "milk"})
